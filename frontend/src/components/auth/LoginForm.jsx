@@ -180,8 +180,8 @@ export default function LoginForm() {
           )}
         </div>
 
-        {/* Remember Me (only supported option rendered) */}
-        <div className="flex items-center justify-between pt-0.5">
+        {/* Remember Me & Forgot Password */}
+        <div className="flex items-center justify-between gap-2 pt-0.5">
           <label className="inline-flex items-center gap-2 font-auth-sans text-xs sm:text-[13px] text-[#4E3136] cursor-pointer select-none">
             <input
               type="checkbox"
@@ -193,6 +193,12 @@ export default function LoginForm() {
             />
             <span>Remember me</span>
           </label>
+          <Link
+            to="/forgot-password"
+            className="font-auth-sans text-xs sm:text-[13px] font-semibold text-[#6E162B] hover:text-[#4A1021] hover:underline transition-colors"
+          >
+            Forgot Password?
+          </Link>
         </div>
 
         {/* Deep Burgundy Sign In Pill Button */}

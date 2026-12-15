@@ -12,7 +12,9 @@ import LoansPage from './pages/LoansPage'
 import LoginPage from './pages/LoginPage'
 import NotificationsPage from './pages/NotificationsPage'
 import PlannerPage from './pages/PlannerPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import RegisterPage from './pages/RegisterPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import SavingsPage from './pages/SavingsPage'
 import SettingsPage from './pages/SettingsPage'
 
@@ -133,6 +135,15 @@ function App() {
                 </PublicOnlyRoute>
               }
             />
+            <Route
+              path="/forgot-password"
+              element={
+                <PublicOnlyRoute>
+                  <ForgotPasswordPage />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
