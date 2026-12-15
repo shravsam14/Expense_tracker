@@ -3,13 +3,18 @@ package com.expensetracker.controller;
 import com.expensetracker.config.CorsConfig;
 import com.expensetracker.config.SecurityConfig;
 import com.expensetracker.dto.AuthResponse;
+import com.expensetracker.dto.MessageResponse;
+import com.expensetracker.dto.ResetTokenValidationResponse;
 import com.expensetracker.dto.UserResponse;
 import com.expensetracker.exception.DuplicateResourceException;
+import com.expensetracker.exception.EmailServiceNotConfiguredException;
 import com.expensetracker.exception.InvalidCredentialsException;
+import com.expensetracker.exception.TooManyRequestsException;
 import com.expensetracker.security.CustomUserDetailsService;
 import com.expensetracker.security.JwtAuthenticationFilter;
 import com.expensetracker.security.JwtService;
 import com.expensetracker.service.AuthService;
+import com.expensetracker.service.PasswordResetService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -24,6 +29,7 @@ import java.time.Instant;
 import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -47,6 +53,9 @@ class AuthControllerSecurityTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private PasswordResetService passwordResetService;
 
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
@@ -166,5 +175,89 @@ class AuthControllerSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("alex@example.com"))
                 .andExpect(jsonPath("$.fullName").value("Alex Morgan"));
+    }
+
+    @Test
+    void forgotPasswordIsPublicAndHandlesConfiguredAndUnconfiguredStates() throws Exception {
+        when(passwordResetService.requestPasswordReset(any(), any()))
+                .thenReturn(MessageResponse.builder()
+                        .message("If an account exists for that email address, a password reset link has been sent.")
+                        .build());
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"alex@example.com\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").exists());
+
+        doThrow(new EmailServiceNotConfiguredException("Email service is not configured."))
+                .when(passwordResetService)
+                .requestPasswordReset(any(), any());
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"alex@example.com\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503));
+
+        doThrow(new TooManyRequestsException("Too many requests."))
+                .when(passwordResetService)
+                .requestPasswordReset(any(), any());
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"alex@example.com\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.status").value(429));
+    }
+
+    @Test
+    void validateResetTokenIsPublicWithoutAuthentication() throws Exception {
+        when(passwordResetService.validateToken(any(), any()))
+                .thenReturn(ResetTokenValidationResponse.builder()
+                        .valid(true)
+                        .message("Password reset link verified.")
+                        .build());
+
+        mockMvc.perform(get("/api/auth/reset-password/validate")
+                        .param("token", "sample-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valid").value(true))
+                .andExpect(jsonPath("$.message").value("Password reset link verified."));
+    }
+
+    @Test
+    void resetPasswordIsPublicAndSucceedsWithoutAuthentication() throws Exception {
+        when(passwordResetService.resetPassword(any(), any()))
+                .thenReturn(MessageResponse.builder()
+                        .message("Your password has been reset successfully. You can now sign in with your new password.")
+                        .build());
+
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "token": "sample-valid-token",
+                                  "newPassword": "NewPassword123!",
+                                  "confirmPassword": "NewPassword123!"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Your password has been reset successfully. You can now sign in with your new password."));
+    }
+
+    @Test
+    void resetPasswordRejectsMissingTokenWithBadRequest() throws Exception {
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "token": "",
+                                  "newPassword": "NewPassword123!",
+                                  "confirmPassword": "NewPassword123!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.token").exists());
     }
 }

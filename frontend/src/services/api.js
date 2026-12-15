@@ -55,10 +55,21 @@ const api = axios.create({
   timeout: 15000,
 })
 
+const PUBLIC_AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+]
+
+function isPublicAuthRequest(url = '') {
+  return PUBLIC_AUTH_PATHS.some((path) => url.includes(path))
+}
+
 api.interceptors.request.use(
   (config) => {
     const token = getStoredToken()
-    if (token) {
+    if (token && !isPublicAuthRequest(config.url || '')) {
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
@@ -71,10 +82,8 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status
     const requestUrl = error.config?.url || ''
-    const isAuthAttempt =
-      requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register')
 
-    if (status === 401 && !isAuthAttempt) {
+    if (status === 401 && !isPublicAuthRequest(requestUrl)) {
       clearStoredToken()
       if (typeof unauthorizedHandler === 'function') {
         unauthorizedHandler()
