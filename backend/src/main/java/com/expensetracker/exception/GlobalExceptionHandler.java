@@ -82,6 +82,16 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request.getRequestURI(), null);
     }
 
+    @ExceptionHandler(EmailDeliveryException.class)
+    public ResponseEntity<ApiErrorResponse> handleEmailDelivery(
+            EmailDeliveryException ex, HttpServletRequest request) {
+        log.error("Password reset email delivery failed on {}: {}", request.getRequestURI(), ex.getMessage());
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE,
+                "Unable to send password reset email right now. Please try again later.",
+                request.getRequestURI(),
+                null);
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {

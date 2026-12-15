@@ -63,7 +63,7 @@ public class PasswordResetService {
 
         if (!emailService.isConfigured()) {
             throw new EmailServiceNotConfiguredException(
-                    "Password reset email delivery is not configured on this server. Configure MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, and MAIL_FROM to enable reset emails.");
+                    "Password reset email delivery is not configured on this server. Configure BREVO_API_KEY and MAIL_FROM, or SMTP credentials (MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, and MAIL_FROM) to enable reset emails.");
         }
 
         String frontendBaseUrl = resolveFrontendBaseUrl();

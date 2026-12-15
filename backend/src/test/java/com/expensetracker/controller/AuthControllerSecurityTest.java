@@ -7,6 +7,7 @@ import com.expensetracker.dto.MessageResponse;
 import com.expensetracker.dto.ResetTokenValidationResponse;
 import com.expensetracker.dto.UserResponse;
 import com.expensetracker.exception.DuplicateResourceException;
+import com.expensetracker.exception.EmailDeliveryException;
 import com.expensetracker.exception.EmailServiceNotConfiguredException;
 import com.expensetracker.exception.InvalidCredentialsException;
 import com.expensetracker.exception.TooManyRequestsException;
@@ -209,6 +210,21 @@ class AuthControllerSecurityTest {
                         .content("{\"email\":\"alex@example.com\"}"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.status").value(429));
+    }
+
+    @Test
+    void forgotPasswordMapsEmailDeliveryFailureToServiceUnavailableWithSafeMessage() throws Exception {
+        doThrow(new EmailDeliveryException("Brevo HTTPS API returned HTTP status 401."))
+                .when(passwordResetService)
+                .requestPasswordReset(any(), any());
+
+        mockMvc.perform(post("/api/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"alex@example.com\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.message").value(
+                        "Unable to send password reset email right now. Please try again later."));
     }
 
     @Test
