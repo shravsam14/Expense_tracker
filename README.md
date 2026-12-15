@@ -73,3 +73,8 @@ CREATE DATABASE IF NOT EXISTS expense_tracker_db
    ```bash
    npm run build
    ```
+
+## Deployment
+
+- **Backend & MySQL:** Deployed on Railway (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
+- **Web Frontend:** Deployed on Vercel with GitHub continuous deployment configured on `main`.
