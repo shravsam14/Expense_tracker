@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wine: #310812;
+  --color-burgundy: #4A1021;
+  --color-plum: #260710;
+  --color-rose: #713044;
+  --color-parchment: #F3DFCC;
+  --color-ivory: #F8EBDD;
+  --color-champagne: #D8B58A;
+  --color-muted-gold: #B99768;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Permanent Dark Wine, Burgundy & Champagne Design Tokens */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --et-bg: #260710;
+  --et-surface: #380D1B;
+  --et-elevated: #4A1426;
+  --et-subtle: #2E0914;
+  --et-forest: #4A1021;
+
+  --et-text: #F8EBDD;
+  --et-muted: #D4BCB1;
+  --et-text-inverse: #260710;
+
+  --et-border: #5E2133;
+  --et-border-strong: #713044;
+
+  --et-sage: #D8B58A;
+  --et-sage-hover: #E5C7A0;
+  --et-sage-soft: rgba(216, 181, 138, 0.16);
+  --et-soft-sage: #F3DFCC;
+  --et-muted-sage: #B99768;
+
+  --et-btn-primary-bg: #D8B58A;
+  --et-btn-primary-hover: #E5C7A0;
+  --et-btn-primary-text: #260710;
+
+  --et-success: #75B38E;
+  --et-success-bg: rgba(117, 179, 142, 0.15);
+  --et-success-border: rgba(117, 179, 142, 0.36);
+
+  --et-warning: #E2BE83;
+  --et-warning-bg: rgba(226, 190, 131, 0.16);
+  --et-warning-border: rgba(226, 190, 131, 0.38);
+
+  --et-error: #E58C97;
+  --et-error-bg: rgba(229, 140, 151, 0.16);
+  --et-error-border: rgba(229, 140, 151, 0.38);
+
+  --et-app-canvas-bg: radial-gradient(circle at 72% 10%, rgba(162, 86, 102, 0.38) 0%, rgba(113, 48, 68, 0.22) 32%, transparent 62%),
+    linear-gradient(135deg, #310812 0%, #4A1021 52%, #260710 100%);
+  --et-sidebar-bg: linear-gradient(180deg, #2A0610 0%, #310812 60%, #22050D 100%);
+
+  --et-ivory-card-bg: linear-gradient(180deg, #FBF3EA 0%, #F3DFCC 100%);
+  --et-ivory-card-border: rgba(216, 181, 138, 0.52);
+  --et-ivory-card-text: #32151B;
+  --et-ivory-card-muted: #6E4D52;
+
+  --et-shadow-card: 0 16px 38px -14px rgba(14, 2, 5, 0.6);
+  --et-shadow-float: 0 22px 48px -16px rgba(12, 2, 5, 0.78);
+  --et-backdrop: rgba(20, 4, 8, 0.74);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  html {
+    background-color: var(--et-bg);
+    color: var(--et-text);
+    color-scheme: dark;
+  }
+
+  select option {
+    background-color: var(--et-surface);
+    color: var(--et-text);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--et-bg);
+    color: var(--et-text);
+    margin: 0;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection {
+    background-color: rgba(216, 181, 138, 0.35);
+    color: var(--et-text);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-auth-serif {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.font-auth-sans {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.et-ivory-card {
+  background: var(--et-ivory-card-bg);
+  border: 1px solid var(--et-ivory-card-border);
+  color: var(--et-ivory-card-text);
+  box-shadow: var(--et-shadow-card);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hide default browser number-input spinner arrows (used on custom-stepper inputs) */
+.no-number-spinner::-webkit-outer-spin-button,
+.no-number-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-number-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Auth surface theme tokens (Burgundy & Warm Parchment reference identity) */
+.et-auth-theme {
+  --auth-canvas-bg: radial-gradient(circle at 60% 34%, rgba(113, 48, 68, 0.42) 0%, rgba(74, 16, 33, 0.25) 38%, transparent 66%),
+    linear-gradient(115deg, #260710 0%, #310812 38%, #4a1021 72%, #2b0711 100%);
+  --auth-brand-mark: #f3dfcc;
+  --auth-heading-text: #f8ebdd;
+  --auth-accent-text: #d8b58a;
+  --auth-body-text: #cdb8ac;
+  --auth-divider-gold: rgba(216, 181, 138, 0.32);
+  --auth-card-bg: linear-gradient(180deg, #fbf3ea 0%, #f3dfcc 100%);
+  --auth-card-border: rgba(216, 181, 138, 0.55);
+  --auth-card-shadow: 0 28px 60px -16px rgba(18, 3, 7, 0.62);
+  --auth-toggle-bg: rgba(38, 7, 16, 0.55);
+  --auth-toggle-border: rgba(216, 181, 138, 0.32);
+  --auth-toggle-active-bg: rgba(248, 235, 221, 0.16);
+  --auth-toggle-active-text: #f8ebdd;
+  --auth-toggle-inactive-text: rgba(205, 184, 172, 0.6);
+  --auth-floor-bg: linear-gradient(180deg, rgba(113, 48, 68, 0.28) 0%, rgba(185, 151, 104, 0.24) 48%, rgba(49, 8, 18, 0.92) 100%);
+}
